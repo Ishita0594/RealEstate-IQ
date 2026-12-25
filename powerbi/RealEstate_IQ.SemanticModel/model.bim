@@ -1,0 +1,719 @@
+{
+  "name": "RealEstate_IQ",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-IN",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-IN",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "expressions": [
+      {
+        "name": "ExportFolder",
+        "kind": "m",
+        "expression": "\"data/exports\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      }
+    ],
+    "tables": [
+      {
+        "name": "properties",
+        "columns": [
+          {
+            "name": "property_id",
+            "dataType": "int64",
+            "sourceColumn": "property_id",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "city",
+            "dataType": "string",
+            "sourceColumn": "city",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "asking_price_inr",
+            "dataType": "int64",
+            "sourceColumn": "asking_price_inr",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "area_sqft",
+            "dataType": "int64",
+            "sourceColumn": "area_sqft",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "bhk",
+            "dataType": "int64",
+            "sourceColumn": "bhk",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "BHK order",
+            "dataType": "int64",
+            "sourceColumn": "BHK order",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "BHK group",
+            "dataType": "string",
+            "sourceColumn": "BHK group",
+            "summarizeBy": "none",
+            "sortByColumn": "BHK order"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "properties",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ExportFolder & \"\\properties.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"property_id\", Int64.Type}, {\"city\", type text}, {\"asking_price_inr\", Int64.Type}, {\"area_sqft\", Int64.Type}, {\"bhk\", Int64.Type}}, \"en-US\"),",
+                "    Sorted = Table.AddColumn(Typed, \"BHK order\", each if [bhk] = null then 99 else [bhk], Int64.Type),",
+                "    Labelled = Table.AddColumn(Sorted, \"BHK group\", each if [bhk] = null then \"Unknown\" else Text.From([bhk]), type text)",
+                "in",
+                "    Labelled"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total property listings",
+            "expression": [
+              "COALESCE(COUNTROWS('properties'), 0)"
+            ],
+            "formatString": "#,0",
+            "description": "Count matching historical ads, including ads with no events."
+          },
+          {
+            "name": "Number of cities",
+            "expression": [
+              "COALESCE(DISTINCTCOUNTNOBLANK('properties'[city]), 0)"
+            ],
+            "formatString": "#,0",
+            "description": "Count represented cities. Ignore the blank key created by property-free searches."
+          },
+          {
+            "name": "Median asking price",
+            "expression": [
+              "MEDIAN('properties'[asking_price_inr])"
+            ],
+            "formatString": "\"₹\"#,0",
+            "description": "Find the middle individual asking price in INR."
+          },
+          {
+            "name": "Median ask in lakh",
+            "expression": [
+              "DIVIDE([Median asking price], 100000)"
+            ],
+            "formatString": "\"₹\"0.00\" L\"",
+            "description": "Convert INR to lakh for a compact display. Retain the INR measure for validation."
+          },
+          {
+            "name": "Average price per sq ft",
+            "expression": [
+              "AVERAGEX(",
+              "    'properties',",
+              "    DIVIDE('properties'[asking_price_inr], 'properties'[area_sqft])",
+              ")"
+            ],
+            "formatString": "\"₹\"#,0",
+            "description": "Give each listing equal weight. The source has positive areas. Zero divisors return blank."
+          },
+          {
+            "name": "Active seekers per sampled listing",
+            "expression": [
+              "VAR SelectedCities =",
+              "    CALCULATETABLE(VALUES('properties'[city]), ALLEXCEPT('properties', 'properties'[city]))",
+              "VAR Seekers =",
+              "    CALCULATE(",
+              "        [Distinct active users],",
+              "        REMOVEFILTERS('properties'),",
+              "        TREATAS(SelectedCities, users[preferred_city])",
+              "    )",
+              "VAR Supply =",
+              "    CALCULATE([Total property listings], ALLEXCEPT('properties', 'properties'[city]))",
+              "RETURN DIVIDE(Seekers + 0, Supply)"
+            ],
+            "formatString": "0.000",
+            "description": "Match city to seeker preference, remove the property filter so searches survive, and use all BHK types in that city. The BHK slicer also has no interaction with this chart."
+          }
+        ]
+      },
+      {
+        "name": "users",
+        "columns": [
+          {
+            "name": "user_id",
+            "dataType": "int64",
+            "sourceColumn": "user_id",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "signup_date",
+            "dataType": "dateTime",
+            "sourceColumn": "signup_date",
+            "summarizeBy": "none",
+            "formatString": "yyyy-MM-dd",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "preferred_city",
+            "dataType": "string",
+            "sourceColumn": "preferred_city",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "device_type",
+            "dataType": "string",
+            "sourceColumn": "device_type",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "budget_inr",
+            "dataType": "int64",
+            "sourceColumn": "budget_inr",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "preferred_bhk",
+            "dataType": "int64",
+            "sourceColumn": "preferred_bhk",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "users",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ExportFolder & \"\\users.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"user_id\", Int64.Type}, {\"signup_date\", type date}, {\"preferred_city\", type text}, {\"device_type\", type text}, {\"budget_inr\", Int64.Type}, {\"preferred_bhk\", Int64.Type}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "activity_events",
+        "columns": [
+          {
+            "name": "event_id",
+            "dataType": "int64",
+            "sourceColumn": "event_id",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "user_id",
+            "dataType": "int64",
+            "sourceColumn": "user_id",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "property_id",
+            "dataType": "int64",
+            "sourceColumn": "property_id",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "session_id",
+            "dataType": "int64",
+            "sourceColumn": "session_id",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "event_type",
+            "dataType": "string",
+            "sourceColumn": "event_type",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "event_timestamp",
+            "dataType": "dateTime",
+            "sourceColumn": "event_timestamp",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "event_date",
+            "dataType": "dateTime",
+            "sourceColumn": "event_date",
+            "summarizeBy": "none",
+            "formatString": "yyyy-MM-dd",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "Stage",
+            "dataType": "string",
+            "sourceColumn": "Stage",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "activity_events",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ExportFolder & \"\\activity_events.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"event_id\", Int64.Type}, {\"user_id\", Int64.Type}, {\"property_id\", Int64.Type}, {\"session_id\", Int64.Type}, {\"event_type\", type text}, {\"event_timestamp\", type text}}, \"en-US\"),",
+                "    LocalTime = Table.TransformColumns(Typed, {{\"event_timestamp\", each DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(DateTimeZone.FromText(_), 5, 30)), type datetime}}),",
+                "    Dated = Table.AddColumn(LocalTime, \"event_date\", each Date.From([event_timestamp]), type date),",
+                "    Stages = Table.AddColumn(Dated, \"Stage\", each if [event_type] = \"search\" then \"Search\" else if [event_type] = \"property_view\" then \"Property view\" else if [event_type] = \"contact_seller\" then \"Contact seller\" else null, type text)",
+                "in",
+                "    Stages"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Distinct active users",
+            "expression": [
+              "DISTINCTCOUNT(activity_events[user_id])"
+            ],
+            "formatString": "#,0",
+            "description": "Count each person once within the selected dates and devices."
+          },
+          {
+            "name": "Returning user rate",
+            "expression": [
+              "VAR ActivePeople =",
+              "    CALCULATETABLE(VALUES(activity_events[user_id]), REMOVEFILTERS('Calendar'))",
+              "VAR ReturningPeople =",
+              "    FILTER(",
+              "        ActivePeople,",
+              "        CALCULATE(",
+              "            DISTINCTCOUNT(activity_events[event_date]),",
+              "            REMOVEFILTERS('Calendar')",
+              "        ) >= 2",
+              "    )",
+              "RETURN DIVIDE(COUNTROWS(ReturningPeople) + 0, COUNTROWS(ActivePeople))"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "description": "Count users on two or more IST dates over the full six months. Clear the month for both counts and retain device."
+          },
+          {
+            "name": "Search sessions",
+            "expression": [
+              "CALCULATE(DISTINCTCOUNT(activity_events[session_id]), activity_events[event_type] = \"search\")"
+            ],
+            "formatString": "#,0",
+            "description": "Count distinct visits starting with search."
+          },
+          {
+            "name": "Contact sessions",
+            "expression": [
+              "CALCULATE(DISTINCTCOUNT(activity_events[session_id]), activity_events[event_type] = \"contact_seller\") + 0"
+            ],
+            "formatString": "#,0",
+            "description": "Count distinct visits reaching contact. Shortlisting is optional."
+          },
+          {
+            "name": "Session conversion rate",
+            "expression": [
+              "DIVIDE([Contact sessions], [Search sessions])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "description": "Divide contacting visits by search visits. Each visit counts once per stage."
+          },
+          {
+            "name": "Funnel sessions",
+            "expression": [
+              "CALCULATE(",
+              "    DISTINCTCOUNT(activity_events[session_id]),",
+              "    KEEPFILTERS(activity_events[event_type] <> \"shortlist\")",
+              ")"
+            ],
+            "formatString": "#,0",
+            "description": "Count distinct sessions within each stage. Exclude optional saves from this visual."
+          }
+        ]
+      },
+      {
+        "name": "leads",
+        "columns": [
+          {
+            "name": "lead_id",
+            "dataType": "int64",
+            "sourceColumn": "lead_id",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "user_id",
+            "dataType": "int64",
+            "sourceColumn": "user_id",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "property_id",
+            "dataType": "int64",
+            "sourceColumn": "property_id",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "lead_timestamp",
+            "dataType": "dateTime",
+            "sourceColumn": "lead_timestamp",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "lead_status",
+            "dataType": "string",
+            "sourceColumn": "lead_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "lead_date",
+            "dataType": "dateTime",
+            "sourceColumn": "lead_date",
+            "summarizeBy": "none",
+            "formatString": "yyyy-MM-dd",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          }
+        ],
+        "partitions": [
+          {
+            "name": "leads",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ExportFolder & \"\\leads.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"lead_id\", Int64.Type}, {\"user_id\", Int64.Type}, {\"property_id\", Int64.Type}, {\"lead_timestamp\", type text}, {\"lead_status\", type text}}, \"en-US\"),",
+                "    LocalTime = Table.TransformColumns(Typed, {{\"lead_timestamp\", each DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(DateTimeZone.FromText(_), 5, 30)), type datetime}}),",
+                "    Dated = Table.AddColumn(LocalTime, \"lead_date\", each Date.From([lead_timestamp]), type date)",
+                "in",
+                "    Dated"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total enquiries",
+            "expression": [
+              "COALESCE(COUNTROWS(leads), 0)"
+            ],
+            "formatString": "#,0",
+            "description": "Count linked submissions once, including repeat enquiries."
+          },
+          {
+            "name": "User conversion rate",
+            "expression": [
+              "DIVIDE(DISTINCTCOUNT(leads[user_id]) + 0, [Distinct active users])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "description": "Share of active people who enquired at least once. Device and calendar filter both facts."
+          }
+        ]
+      },
+      {
+        "name": "payments",
+        "columns": [
+          {
+            "name": "payment_id",
+            "dataType": "int64",
+            "sourceColumn": "payment_id",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "property_id",
+            "dataType": "int64",
+            "sourceColumn": "property_id",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "plan_type",
+            "dataType": "string",
+            "sourceColumn": "plan_type",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "amount_inr",
+            "dataType": "int64",
+            "sourceColumn": "amount_inr",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "payment_date",
+            "dataType": "dateTime",
+            "sourceColumn": "payment_date",
+            "summarizeBy": "none",
+            "formatString": "yyyy-MM-dd",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "payment_status",
+            "dataType": "string",
+            "sourceColumn": "payment_status",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "payments",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(ExportFolder & \"\\payments.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"payment_id\", Int64.Type}, {\"property_id\", Int64.Type}, {\"plan_type\", type text}, {\"amount_inr\", Int64.Type}, {\"payment_date\", type date}, {\"payment_status\", type text}}, \"en-US\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total successful revenue",
+            "expression": [
+              "COALESCE(",
+              "    CALCULATE(SUM(payments[amount_inr]), KEEPFILTERS(payments[payment_status] = \"success\")),",
+              "    0",
+              ")"
+            ],
+            "formatString": "\"₹\"#,0",
+            "description": "Sum only successful seller promotion charges in INR."
+          },
+          {
+            "name": "Total payment attempts",
+            "expression": [
+              "COALESCE(COUNTROWS(payments), 0)"
+            ],
+            "formatString": "#,0",
+            "description": "Count all payment attempts in the selected month and plan."
+          },
+          {
+            "name": "Successful payments",
+            "expression": [
+              "CALCULATE([Total payment attempts], KEEPFILTERS(payments[payment_status] = \"success\"))"
+            ],
+            "formatString": "#,0",
+            "description": "Count successful attempts without dropping the plan or month filter."
+          },
+          {
+            "name": "Payment success rate",
+            "expression": [
+              "DIVIDE([Successful payments], [Total payment attempts])"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "description": "Divide successful attempts by all attempts, including failures."
+          },
+          {
+            "name": "Monthly revenue growth",
+            "expression": [
+              "VAR CurrentMonth = SELECTEDVALUE('Calendar'[Month])",
+              "VAR PreviousMonthStart = EDATE(CurrentMonth, -1)",
+              "VAR PreviousRevenue =",
+              "    CALCULATE(",
+              "        [Total successful revenue],",
+              "        REMOVEFILTERS('Calendar'),",
+              "        'Calendar'[Month] = PreviousMonthStart",
+              "    )",
+              "RETURN",
+              "    IF(",
+              "        NOT ISBLANK(CurrentMonth) && [Total payment attempts] > 0,",
+              "        DIVIDE([Total successful revenue] - PreviousRevenue, PreviousRevenue)",
+              "    )"
+            ],
+            "formatString": "0.00%;-0.00%;0.00%",
+            "description": "Compare a single month with the preceding calendar month for the same plan. Return blank for a missing or zero baseline, missing current month or multi-month total."
+          }
+        ]
+      },
+      {
+        "name": "Calendar",
+        "dataCategory": "Time",
+        "columns": [
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Date",
+            "summarizeBy": "none",
+            "formatString": "yyyy-MM-dd",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ],
+            "isKey": true
+          },
+          {
+            "name": "Month",
+            "dataType": "dateTime",
+            "sourceColumn": "Month",
+            "summarizeBy": "none",
+            "formatString": "MMM yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Calendar",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Start = #date(2025, 1, 1),",
+                "    Stop = #date(2025, 7, 1),",
+                "    Days = List.Dates(Start, Duration.Days(Stop - Start), #duration(1, 0, 0, 0)),",
+                "    Dates = Table.FromColumns({Days}, type table [Date=date]),",
+                "    Months = Table.AddColumn(Dates, \"Month\", each Date.StartOfMonth([Date]), type date)",
+                "in",
+                "    Months"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "activity_events_property_id",
+        "fromTable": "activity_events",
+        "fromColumn": "property_id",
+        "toTable": "properties",
+        "toColumn": "property_id",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "activity_events_user_id",
+        "fromTable": "activity_events",
+        "fromColumn": "user_id",
+        "toTable": "users",
+        "toColumn": "user_id",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "activity_events_event_date",
+        "fromTable": "activity_events",
+        "fromColumn": "event_date",
+        "toTable": "Calendar",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "leads_property_id",
+        "fromTable": "leads",
+        "fromColumn": "property_id",
+        "toTable": "properties",
+        "toColumn": "property_id",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "leads_user_id",
+        "fromTable": "leads",
+        "fromColumn": "user_id",
+        "toTable": "users",
+        "toColumn": "user_id",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "leads_lead_date",
+        "fromTable": "leads",
+        "fromColumn": "lead_date",
+        "toTable": "Calendar",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "payments_property_id",
+        "fromTable": "payments",
+        "fromColumn": "property_id",
+        "toTable": "properties",
+        "toColumn": "property_id",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "payments_payment_date",
+        "fromTable": "payments",
+        "fromColumn": "payment_date",
+        "toTable": "Calendar",
+        "toColumn": "Date",
+        "fromCardinality": "many",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}

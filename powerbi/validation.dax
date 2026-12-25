@@ -1,0 +1,40 @@
+// Run in DAX query view. Each EVALUATE returns one result tab.
+// All comparisons are read-only. Expected values are in docs/powerbi_guide.md.
+
+EVALUATE ROW(
+    "Listings", [Total property listings], "Cities", [Number of cities],
+    "Median", [Median asking price], "Rate", [Average price per sq ft],
+    "Active", [Distinct active users], "Leads", [Total enquiries],
+    "Repeat", [Returning user rate], "Sessions", [Session conversion rate],
+    "Successful INR", [Total successful revenue], "Paid", [Successful payments],
+    "Success", [Payment success rate], "Attempts", [Total payment attempts],
+    "People", [User conversion rate], "Users", COUNTROWS(users), "Events", COUNTROWS(activity_events),
+    "Unknown", COUNTBLANK('properties'[bhk]), "Search without ad", COUNTBLANK(activity_events[property_id]),
+    "Dates", COUNTROWS('Calendar')
+)
+
+EVALUATE SUMMARIZECOLUMNS(
+    'properties'[city], 'properties'[BHK group],
+    "Listings", [Total property listings], "Ask", [Median asking price],
+    "Unit", [Average price per sq ft], "Pressure", [Active seekers per sampled listing]
+)
+
+EVALUATE SUMMARIZECOLUMNS(
+    'Calendar'[Month], users[device_type],
+    "Active", [Distinct active users], "Leads", [Total enquiries],
+    "Repeat", [Returning user rate], "Sessions", [Session conversion rate],
+    "People", [User conversion rate]
+)
+
+EVALUATE SUMMARIZECOLUMNS(
+    'Calendar'[Month], payments[plan_type],
+    "Revenue", [Total successful revenue], "Paid", [Successful payments],
+    "Rate", [Payment success rate], "Attempts", [Total payment attempts],
+    "Growth", [Monthly revenue growth]
+)
+
+EVALUATE SUMMARIZECOLUMNS(activity_events[Stage], "Sessions", [Funnel sessions])
+
+EVALUATE SUMMARIZECOLUMNS('properties'[city], "Seekers per ad", [Active seekers per sampled listing], "Leads", [Total enquiries])
+
+EVALUATE SUMMARIZECOLUMNS('Calendar'[Month], "Revenue", [Total successful revenue], "Growth", [Monthly revenue growth], "Users", [Distinct active users], "Enquiries", [Total enquiries], "People", [User conversion rate])

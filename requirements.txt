@@ -1,0 +1,7 @@
+# Dashboard runs from memory or local CSVs on CPython 3.14. PostgreSQL packages support the offline pipeline.
+numpy==2.5.5
+pandas==3.0.6
+psycopg[binary]==3.3.11
+python-dotenv==1.2.4
+streamlit==1.69.0
+plotly==6.9.0

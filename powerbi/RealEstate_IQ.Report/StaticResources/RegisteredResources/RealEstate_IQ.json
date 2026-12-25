@@ -1,0 +1,36 @@
+{
+  "name": "RealEstate IQ",
+  "dataColors": [
+    "#087F79",
+    "#214C72",
+    "#50B6A6",
+    "#557999",
+    "#C2694B",
+    "#A3C5DC",
+    "#143B56",
+    "#007B92"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#102942",
+  "tableAccent": "#087F79",
+  "good": "#087F79",
+  "neutral": "#557999",
+  "bad": "#BE5949",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#102942"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#234460"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 25,
+      "color": "#102942"
+    }
+  }
+}

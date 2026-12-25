@@ -1,0 +1,286 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/1.4.0/schema.json",
+  "name": "bbbbbbbbbbbbbbbbbbb2",
+  "displayName": "Customer & Product Analytics",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1440,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F2F6FA'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "aaaaaaaaaaaaaaaaa7da",
+      "target": "aaaaaaaaaaaaaaaaa7db",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7da",
+      "target": "aaaaaaaaaaaaaaaaa7dc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7da",
+      "target": "aaaaaaaaaaaaaaaaa7dd",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7da",
+      "target": "aaaaaaaaaaaaaaaaa7de",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7da",
+      "target": "aaaaaaaaaaaaaaaaa7d4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7da",
+      "target": "aaaaaaaaaaaaaaaaa7d5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7da",
+      "target": "aaaaaaaaaaaaaaaaa7d6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7da",
+      "target": "aaaaaaaaaaaaaaaaa7d7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7da",
+      "target": "aaaaaaaaaaaaaaaaa7d8",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7da",
+      "target": "aaaaaaaaaaaaaaaaa7d9",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7db",
+      "target": "aaaaaaaaaaaaaaaaa7da",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7db",
+      "target": "aaaaaaaaaaaaaaaaa7dc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7db",
+      "target": "aaaaaaaaaaaaaaaaa7dd",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7db",
+      "target": "aaaaaaaaaaaaaaaaa7de",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7db",
+      "target": "aaaaaaaaaaaaaaaaa7d4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7db",
+      "target": "aaaaaaaaaaaaaaaaa7d5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7db",
+      "target": "aaaaaaaaaaaaaaaaa7d6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7db",
+      "target": "aaaaaaaaaaaaaaaaa7d7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7db",
+      "target": "aaaaaaaaaaaaaaaaa7d8",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7db",
+      "target": "aaaaaaaaaaaaaaaaa7d9",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dc",
+      "target": "aaaaaaaaaaaaaaaaa7da",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dc",
+      "target": "aaaaaaaaaaaaaaaaa7db",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dc",
+      "target": "aaaaaaaaaaaaaaaaa7dd",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dc",
+      "target": "aaaaaaaaaaaaaaaaa7de",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dc",
+      "target": "aaaaaaaaaaaaaaaaa7d4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dc",
+      "target": "aaaaaaaaaaaaaaaaa7d5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dc",
+      "target": "aaaaaaaaaaaaaaaaa7d6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dc",
+      "target": "aaaaaaaaaaaaaaaaa7d7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dc",
+      "target": "aaaaaaaaaaaaaaaaa7d8",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dc",
+      "target": "aaaaaaaaaaaaaaaaa7d9",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dd",
+      "target": "aaaaaaaaaaaaaaaaa7da",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dd",
+      "target": "aaaaaaaaaaaaaaaaa7db",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dd",
+      "target": "aaaaaaaaaaaaaaaaa7dc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dd",
+      "target": "aaaaaaaaaaaaaaaaa7de",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dd",
+      "target": "aaaaaaaaaaaaaaaaa7d4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dd",
+      "target": "aaaaaaaaaaaaaaaaa7d5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dd",
+      "target": "aaaaaaaaaaaaaaaaa7d6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dd",
+      "target": "aaaaaaaaaaaaaaaaa7d7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dd",
+      "target": "aaaaaaaaaaaaaaaaa7d8",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7dd",
+      "target": "aaaaaaaaaaaaaaaaa7d9",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7de",
+      "target": "aaaaaaaaaaaaaaaaa7da",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7de",
+      "target": "aaaaaaaaaaaaaaaaa7db",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7de",
+      "target": "aaaaaaaaaaaaaaaaa7dc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7de",
+      "target": "aaaaaaaaaaaaaaaaa7dd",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7de",
+      "target": "aaaaaaaaaaaaaaaaa7d4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7de",
+      "target": "aaaaaaaaaaaaaaaaa7d5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7de",
+      "target": "aaaaaaaaaaaaaaaaa7d6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7de",
+      "target": "aaaaaaaaaaaaaaaaa7d7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7de",
+      "target": "aaaaaaaaaaaaaaaaa7d8",
+      "type": "NoFilter"
+    },
+    {
+      "source": "aaaaaaaaaaaaaaaaa7de",
+      "target": "aaaaaaaaaaaaaaaaa7d9",
+      "type": "NoFilter"
+    }
+  ]
+}
