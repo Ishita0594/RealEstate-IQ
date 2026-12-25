@@ -1,7 +1,7 @@
 # RealEstate IQ
 ### Marketplace Business & Product Analytics
 
-**Developed by Ishita Jain** · [Run the demo](#run-the-dashboard) · [SQL questions](docs/business_questions.md) · [Case studies](docs/business_case_studies.md) · [Power BI](#power-bi)
+**Developed by Ishita Jain** · **[Open live dashboard](https://realestate-iq.streamlit.app/)** · [Run locally](#run-the-dashboard) · [SQL questions](docs/business_questions.md) · [Case studies](docs/business_case_studies.md) · [Power BI](#power-bi)
 
 RealEstate IQ is an independent analytics portfolio project combining historical property listings with simulated marketplace activity to demonstrate business intelligence and product analytics.
 
